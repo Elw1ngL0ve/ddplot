@@ -1,0 +1,35 @@
+# Environment
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local output (root-level scratch charts)
+/*.png
+/*.svg
+/*.pdf
+/*.html
+
+# Research material (upstream ggplot2 source, not part of the package)
+reference/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.log

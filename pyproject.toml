@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ddplot"
+version = "0.1.0"
+description = "DDPlot - a from-scratch grammar-of-graphics plotting library for Python"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "DDPlot" }]
+dependencies = [
+    "numpy>=1.26",
+    "fonttools>=4.50",
+]
+
+[project.optional-dependencies]
+pandas = ["pandas>=2.0"]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ddplot = ["data/fonts/*.ttf", "data/fonts/LICENSE_DEJAVU"]

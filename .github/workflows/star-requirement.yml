@@ -62,12 +62,26 @@ jobs:
 
             let starred = false;
             if (!gate.isExempt({ user, owner, isCollaborator })) {
-              starred = await gate.hasStarred(async (page) => {
-                const { data } = await github.rest.activity.listStargazersForRepo({
-                  owner, repo, per_page: 100, page,
-                });
-                return data;
-              }, user.login);
+              // REST stargazers is not accessible to GITHUB_TOKEN;
+              // GraphQL stargazers is readable with the default token.
+              let after = null;
+              while (!starred) {
+                const result = await github.graphql(
+                  `query($owner: String!, $repo: String!, $after: String) {
+                     repository(owner: $owner, name: $repo) {
+                       stargazers(first: 100, after: $after) {
+                         nodes { login }
+                         pageInfo { hasNextPage endCursor }
+                       }
+                     }
+                   }`,
+                  { owner, repo, after },
+                );
+                const conn = result.repository.stargazers;
+                starred = gate.isStargazer(user.login, conn.nodes);
+                if (!conn.pageInfo.hasNextPage) break;
+                after = conn.pageInfo.endCursor;
+              }
             }
 
             const decision = gate.decide({ user, owner, isCollaborator, starred });

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 import ddplot as dp
 
@@ -65,7 +66,7 @@ def test_facet_and_flip_chain():
 
 
 def test_pandas_input():
-    pd = __import__("pandas")
+    pd = pytest.importorskip("pandas")
     frame = pd.DataFrame(_data())
     c = dp.chart(frame, x="x", y="y").points()
     assert c.plot.data is frame

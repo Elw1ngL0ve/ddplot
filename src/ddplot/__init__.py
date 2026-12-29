@@ -82,10 +82,14 @@ from .scales import (
     Scale,
     SizeScale,
     TransformedContinuousScale,
+    scale_x_ln,
     scale_x_log10,
+    scale_x_log2,
     scale_x_reverse,
     scale_x_sqrt,
+    scale_y_ln,
     scale_y_log10,
+    scale_y_log2,
     scale_y_reverse,
     scale_y_sqrt,
 )
@@ -113,7 +117,8 @@ __all__ = [
     # scales
     "Scale", "ContinuousScale", "DiscreteScale", "ColourContinuousScale",
     "ColourDiscreteScale", "SizeScale", "AlphaScale", "TransformedContinuousScale",
-    "scale_x_log10", "scale_y_log10", "scale_x_sqrt", "scale_y_sqrt",
+    "scale_x_log10", "scale_y_log10", "scale_x_log2", "scale_y_log2",
+    "scale_x_ln", "scale_y_ln", "scale_x_sqrt", "scale_y_sqrt",
     "scale_x_reverse", "scale_y_reverse",
     # facets / coords / theme
     "FacetNull", "FacetWrap", "FacetGrid", "facet_null", "facet_wrap", "facet_grid",

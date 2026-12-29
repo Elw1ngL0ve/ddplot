@@ -42,7 +42,22 @@ def geom_area(mapping: Aes | None = None, data: Any = None, **params: Any) -> La
     return _layer("area", mapping, data, None, "identity", params)
 
 
+def _require(mapping: Aes | None, params: dict[str, Any], geom: str,
+             *names: str) -> None:
+    mapped = set(mapping.mapping) if mapping is not None else set()
+    given = {normalize_aes(k) for k in params}
+    missing = [n for n in names if n not in mapped and n not in given]
+    if missing:
+        example = ", ".join(f'{n}="column"' for n in names)
+        raise ValueError(
+            f"geom_{geom} needs {', '.join(names)}; "
+            f"pass them as columns, e.g. geom_{geom}({example}) "
+            f"or via aes({example})"
+        )
+
+
 def geom_ribbon(mapping: Aes | None = None, data: Any = None, **params: Any) -> Layer:
+    _require(mapping, params, "ribbon", "ymin", "ymax")
     return _layer("ribbon", mapping, data, None, "identity", params)
 
 
@@ -67,10 +82,12 @@ def geom_smooth(mapping: Aes | None = None, data: Any = None, **params: Any) -> 
 
 
 def geom_text(mapping: Aes | None = None, data: Any = None, **params: Any) -> Layer:
+    _require(mapping, params, "text", "label")
     return _layer("text", mapping, data, None, "identity", params)
 
 
 def geom_label(mapping: Aes | None = None, data: Any = None, **params: Any) -> Layer:
+    _require(mapping, params, "label", "label")
     return _layer("label", mapping, data, None, "identity", params)
 
 

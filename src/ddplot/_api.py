@@ -285,6 +285,26 @@ class Chart:
 
         return self._scale(scale_y_log10())
 
+    def xlog2(self) -> "Chart":
+        from .scales import scale_x_log2
+
+        return self._scale(scale_x_log2())
+
+    def ylog2(self) -> "Chart":
+        from .scales import scale_y_log2
+
+        return self._scale(scale_y_log2())
+
+    def xln(self) -> "Chart":
+        from .scales import scale_x_ln
+
+        return self._scale(scale_x_ln())
+
+    def yln(self) -> "Chart":
+        from .scales import scale_y_ln
+
+        return self._scale(scale_y_ln())
+
     def xsqrt(self) -> "Chart":
         from .scales import scale_x_sqrt
 
@@ -380,6 +400,13 @@ def chart(data: Any = None, x: Any = None, y: Any = None, **kwargs: Any) -> Char
         chart(tips, x="total_bill", y="tip", color="red").points()
     """
     columns = _has_columns(data)
+    for axis, value in (("x", x), ("y", y)):
+        if isinstance(value, str) and columns and value not in columns:
+            available = ", ".join(sorted(columns))
+            raise ValueError(
+                f"{axis}={value!r} is not a column in the data; "
+                f"available columns: {available}"
+            )
     mapping: dict[str, Any] = {}
     defaults: dict[str, Any] = {}
     items = [("x", x), ("y", y), *kwargs.items()]

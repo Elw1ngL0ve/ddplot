@@ -26,6 +26,10 @@ __all__ = [
     "format_number",
     "scale_x_log10",
     "scale_y_log10",
+    "scale_x_log2",
+    "scale_y_log2",
+    "scale_x_ln",
+    "scale_y_ln",
     "scale_x_sqrt",
     "scale_y_sqrt",
     "scale_x_reverse",
@@ -472,6 +476,22 @@ def scale_x_log10() -> TransformedContinuousScale:
 
 def scale_y_log10() -> TransformedContinuousScale:
     return TransformedContinuousScale("y", "log10")
+
+
+def scale_x_log2() -> TransformedContinuousScale:
+    return TransformedContinuousScale("x", "log2")
+
+
+def scale_y_log2() -> TransformedContinuousScale:
+    return TransformedContinuousScale("y", "log2")
+
+
+def scale_x_ln() -> TransformedContinuousScale:
+    return TransformedContinuousScale("x", "ln")
+
+
+def scale_y_ln() -> TransformedContinuousScale:
+    return TransformedContinuousScale("y", "ln")
 
 
 def scale_x_sqrt() -> TransformedContinuousScale:

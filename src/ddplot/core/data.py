@@ -28,26 +28,44 @@ def _as_array(value: Any) -> np.ndarray:
     return np.asarray(value)
 
 
+def _validate(columns: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    lengths: dict[str, int] = {}
+    for name, values in columns.items():
+        arr = np.asarray(values)
+        if arr.ndim == 0:
+            raise ValueError(
+                f"column {name!r} is a single value, not a sequence; "
+                "wrap it in a list, e.g. [value]"
+            )
+        lengths[name] = len(arr)
+    if len(set(lengths.values())) > 1:
+        detail = ", ".join(f"{k}={v}" for k, v in lengths.items())
+        raise ValueError(f"columns have different lengths: {detail}")
+    return columns
+
+
 def to_columns(data: Any) -> dict[str, np.ndarray]:
     """Normalise ``data`` into ``{column_name: ndarray}``."""
     if data is None:
         return {}
     if isinstance(data, dict):
-        return {str(k): _as_array(v) for k, v in data.items()}
+        return _validate({str(k): _as_array(v) for k, v in data.items()})
     # pandas DataFrame
     if hasattr(data, "columns") and hasattr(data, "__getitem__"):
-        return {str(c): _as_array(data[c]) for c in data.columns}
+        return _validate({str(c): _as_array(data[c]) for c in data.columns})
     # polars DataFrame
     if hasattr(data, "to_dict") and hasattr(data, "columns"):
         try:
             raw = data.to_dict(as_series=False)
-            return {str(k): _as_array(v) for k, v in raw.items()}
+            return _validate({str(k): _as_array(v) for k, v in raw.items()})
         except TypeError:
             pass
     # sequence of records
     if isinstance(data, (list, tuple)) and data and isinstance(data[0], dict):
         keys = list(data[0].keys())
-        return {str(k): _as_array([row.get(k) for row in data]) for k in keys}
+        return _validate(
+            {str(k): _as_array([row.get(k) for row in data]) for k in keys}
+        )
     raise TypeError(
         "data must be a dict of columns, a pandas/polars DataFrame, "
         f"or a list of records; got {type(data)!r}"

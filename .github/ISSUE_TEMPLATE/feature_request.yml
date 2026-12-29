@@ -1,0 +1,15 @@
+name: Feature request
+description: A geom, stat, scale, theme or backend improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What do you want to plot or do?
+      description: A ggplot2 equivalent or example chart helps a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Current workaround, if any

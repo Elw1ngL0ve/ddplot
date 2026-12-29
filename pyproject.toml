@@ -1,15 +1,28 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ddplot"
 version = "0.1.0"
-description = "DDPlot - a from-scratch grammar-of-graphics plotting library for Python"
-readme = "README.md"
+description = "A grammar-of-graphics plotting library for Python, built from scratch — no matplotlib, SVG/PNG/PDF/HTML backends, numpy + fontTools only"
+readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.11"
-license = { text = "MIT" }
-authors = [{ name = "DDPlot" }]
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mohammad Shihab Hossain" }]
+keywords = ["plotting", "grammar-of-graphics", "ggplot2", "data-visualization", "charts", "svg", "pdf"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Visualization",
+    "Typing :: Typed",
+]
 dependencies = [
     "numpy>=1.26",
     "fonttools>=4.50",
@@ -17,10 +30,19 @@ dependencies = [
 
 [project.optional-dependencies]
 pandas = ["pandas>=2.0"]
-test = ["pytest>=8"]
+test = ["pytest>=8", "pandas>=2.0", "Pillow>=10", "pypdfium2>=4"]
+
+[project.urls]
+Homepage = "https://github.com/Zul-Qarnain/ddplot"
+Repository = "https://github.com/Zul-Qarnain/ddplot"
+Issues = "https://github.com/Zul-Qarnain/ddplot/issues"
+Changelog = "https://github.com/Zul-Qarnain/ddplot/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-ddplot = ["data/fonts/*.ttf", "data/fonts/LICENSE_DEJAVU"]
+ddplot = ["py.typed", "data/fonts/*.ttf", "data/fonts/LICENSE_DEJAVU"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

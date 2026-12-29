@@ -1,0 +1,24 @@
+name: Bug report
+description: Something renders wrong or crashes
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the smallest chart code that reproduces it, and the full error if any.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Python version, ddplot version/commit, output format (SVG/PNG/PDF/HTML)
+    validations:
+      required: true

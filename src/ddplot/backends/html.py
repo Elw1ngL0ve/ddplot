@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from xml.sax.saxutils import escape as _xml_escape
+
 from ..scene.nodes import Scene
 
 
@@ -14,10 +16,11 @@ class HtmlBackend:
         svg = SvgBackend().render(scene)
         # Make the svg responsive.
         svg = svg.replace("<svg ", '<svg id="ddplot-svg" ', 1)
+        title = _xml_escape(scene.alt or "DDPlot chart")
         return (
             "<!DOCTYPE html>\n"
             "<html lang=\"en\"><head><meta charset=\"utf-8\">\n"
-            "<title>DDPlot</title>\n"
+            f"<title>{title}</title>\n"
             "<style>\n"
             "body{margin:0;background:#fafafa;font-family:sans-serif;}\n"
             "#wrap{width:100vw;height:100vh;overflow:hidden;position:relative;}\n"

@@ -121,6 +121,7 @@ class Scene:
     height: float
     background: RGB
     elements: list[Any] = field(default_factory=list)
+    alt: str | None = None
 
     def add(self, element: Any) -> None:
         self.elements.append(element)

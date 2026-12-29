@@ -285,6 +285,16 @@ More examples: [flipped coordinates](examples/output/flipped.png),
 
 ---
 
+### Cookbook
+
+Run a recipe from the repository root with NumPy and ddplot installed.
+For example, run `python examples/daily_visits.py`. Each script uses a fixed
+random seed and writes both PNG and SVG files to `examples/output/`.
+
+- [Plot daily visits](examples/daily_visits.py) with NumPy dates so the axis shows calendar dates.
+- [Compare distributions](examples/compare_distributions.py) with side-by-side box plots of two packing lines.
+- [Export a scatter plot for print](examples/print_scatter.py) as a 300 DPI PNG and a scalable SVG.
+
 ## Backends
 
 One scene graph, four renderers. The grammar, statistics, layout and theming

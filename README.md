@@ -477,7 +477,7 @@ backend including image placement, and a 100k-point performance smoke test.
 - HTML backend is pan/zoom only; no hover tooltips yet.
 - GPU backend is designed for but not implemented.
 
-Contributions and issue reports are welcome — see
+Contributions and issue reports are welcome — please star the repository before opening a pull request (the Star Requirement check verifies it) — see — see
 [`CONTRIBUTING.md`](CONTRIBUTING.md) and the
 [open issues](https://github.com/Zul-Qarnain/ddplot/issues)
 (`good first issue` / `help wanted` are a friendly place to start).

@@ -1,5 +1,8 @@
 ## What does this change?
 
+## Checklist
+- [ ] I have starred Zul-Qarnain/ddplot (required: the Star Requirement check must pass)
+
 ## How was it tested?
 - [ ] `python -m pytest tests -q` passes
 - [ ] New/changed behaviour has a test

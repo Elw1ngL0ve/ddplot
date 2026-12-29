@@ -20,10 +20,10 @@ on:
   pull_request_target:
     types: [opened, reopened, synchronize]
 
-permissions:
-  contents: read
-  issues: write
-  pull-requests: write
+# No permissions block on purpose: specifying any permission sets the
+# rest to none, including metadata, which the stargazers API needs and
+# which cannot be granted explicitly. The default token can read
+# stargazers; commenting is best-effort below.
 
 jobs:
   star-requirement:
@@ -62,28 +62,27 @@ jobs:
 
             let starred = false;
             if (!gate.isExempt({ user, owner, isCollaborator })) {
-              // Stargazers needs metadata permission, which GITHUB_TOKEN
-              // cannot be granted (403). The repo is public, so read the
-              // stargazer list unauthenticated instead.
               starred = await gate.hasStarred(async (page) => {
-                const res = await fetch(
-                  `https://api.github.com/repos/${owner}/${repo}/stargazers?per_page=100&page=${page}`,
-                  { headers: { accept: 'application/vnd.github+json' } },
-                );
-                if (!res.ok) {
-                  throw new Error(`Stargazers request failed: HTTP ${res.status}`);
-                }
-                return res.json();
+                const { data } = await github.rest.activity.listStargazersForRepo({
+                  owner, repo, per_page: 100, page,
+                });
+                return data;
               }, user.login);
             }
 
             const decision = gate.decide({ user, owner, isCollaborator, starred });
+            const safe = async (fn) => { try { await fn(); } catch (e) { core.info(`Comment step failed (${e.status}); continuing.`); } };
             core.info(`Decision: ${decision.reason}`);
 
-            const comments = await github.paginate(
-              github.rest.issues.listComments,
-              { owner, repo, issue_number: pr.number, per_page: 100 },
-            );
+            let comments = [];
+            try {
+              comments = await github.paginate(
+                github.rest.issues.listComments,
+                { owner, repo, issue_number: pr.number, per_page: 100 },
+              );
+            } catch (error) {
+              core.info(`Comment lookup failed (${error.status}); continuing.`);
+            }
             const existing = comments.find(
               (c) => c.user && c.user.type === 'Bot' && c.body && c.body.includes(gate.MARKER),
             );
@@ -92,14 +91,14 @@ jobs:
               const body = gate.buildComment({ login: user.login, owner, repo });
               if (existing) {
                 if (existing.body !== body) {
-                  await github.rest.issues.updateComment({
+                  await safe(() => github.rest.issues.updateComment({
                     owner, repo, comment_id: existing.id, body,
-                  });
+                  }));
                 }
               } else {
-                await github.rest.issues.createComment({
+                await safe(() => github.rest.issues.createComment({
                   owner, repo, issue_number: pr.number, body,
-                });
+                }));
               }
               core.setFailed(
                 `@${user.login} has not starred ${owner}/${repo} yet. ` +
@@ -109,8 +108,8 @@ jobs:
             } else if (existing && decision.reason === 'starred') {
               const body = gate.buildPassComment({ login: user.login });
               if (existing.body !== body) {
-                await github.rest.issues.updateComment({
+                await safe(() => github.rest.issues.updateComment({
                   owner, repo, comment_id: existing.id, body,
-                });
+                }));
               }
             }

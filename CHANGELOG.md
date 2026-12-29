@@ -36,9 +36,8 @@ First public release.
 ### Known limitations
 - Text is outlined, not selectable, in SVG/PDF output.
 - No animation or 3-D plots; HTML backend is pan/zoom only (no hover tooltips).
-- Not yet on PyPI — install from GitHub for now. Note: the `ddplot` name on
-  PyPI belongs to a different project; a PyPI distribution name for this
-  library will be announced in the repository.
+- PyPI distribution name is `pyddplot` (`pip install pyddplot`, import name
+  `ddplot`); the `ddplot` name on PyPI belongs to a different project.
 
 [Unreleased]: https://github.com/Zul-Qarnain/ddplot/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/Zul-Qarnain/ddplot/releases/tag/v0.1.0

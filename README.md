@@ -72,12 +72,12 @@ dp.chart(tips, x="total_bill", y="tip", color="day") \
 
 ## Installation
 
-DDPlot requires **Python 3.11+**. It is not on PyPI yet — install it from
-GitHub (note: the `ddplot` package currently on PyPI is a different project;
-this library's PyPI distribution name will be announced here):
+DDPlot requires **Python 3.11+**. Install it from PyPI as `pyddplot`
+(the `ddplot` name on PyPI belongs to a different project); the import name
+is `ddplot`:
 
 ```bash
-pip install "git+https://github.com/Zul-Qarnain/ddplot.git@v0.1.0"
+pip install pyddplot
 ```
 
 Or from a local clone, for development:
@@ -91,7 +91,8 @@ pip install -e .
 Optional extras:
 
 ```bash
-pip install -e ".[pandas,test]"   # DataFrame input + test suite
+pip install "pyddplot[pandas]"   # DataFrame input
+pip install -e ".[pandas,test]"   # from a clone: DataFrame input + test suite
 ```
 
 The only runtime packages are `numpy` and `fontTools`. A DejaVu Sans font is

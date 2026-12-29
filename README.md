@@ -6,6 +6,7 @@
 
 No matplotlib. No browser. No JavaScript. Just `numpy` and `fontTools`.
 
+[![CI](https://github.com/Zul-Qarnain/ddplot/actions/workflows/ci.yml/badge.svg)](https://github.com/Zul-Qarnain/ddplot/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 [![Dependencies](https://img.shields.io/badge/runtime-numpy%20%2B%20fontTools-brightgreen.svg)](#installation)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -21,6 +22,12 @@ remember:
 
 ```python
 import ddplot as dp
+
+tips = {
+    "total_bill": [16.99, 10.34, 21.01, 23.68, 24.59, 25.29],
+    "tip": [1.01, 1.66, 3.50, 3.31, 3.61, 4.71],
+    "day": ["Sun", "Sun", "Sun", "Sun", "Sun", "Sat"],
+}
 
 dp.chart(tips, x="total_bill", y="tip", color="day").points()
 ```
@@ -65,7 +72,15 @@ dp.chart(tips, x="total_bill", y="tip", color="day") \
 
 ## Installation
 
-DDPlot requires **Python 3.11+**.
+DDPlot requires **Python 3.11+**. It is not on PyPI yet — install it from
+GitHub (note: the `ddplot` package currently on PyPI is a different project;
+this library's PyPI distribution name will be announced here):
+
+```bash
+pip install "git+https://github.com/Zul-Qarnain/ddplot.git@v0.1.0"
+```
+
+Or from a local clone, for development:
 
 ```bash
 git clone https://github.com/Zul-Qarnain/ddplot.git
@@ -131,8 +146,14 @@ dp.chart(df, x="x", y="y", color="tomato").points()  # constant colour
 
 ## The friendly API
 
+Using the `df` from the quick start (plus `lo`/`hi` interval columns):
+
 ```python
-c = dp.chart(data, x="height", y="weight")
+df["lo"] = df["y"] - 0.5
+df["hi"] = df["y"] + 0.5
+df["name"] = ["p%d" % i for i in range(len(df["x"]))]
+
+c = dp.chart(df, x="x", y="y")
 
 c.points()                    # scatter plot
 c.line()                      # line / path / step
@@ -143,18 +164,19 @@ c.box()                       # box plot
 c.violin()                    # violin plot
 c.density()                   # KDE curve
 c.area()                      # area chart
-c.ribbon()                    # interval band
+c.ribbon(ymin="lo", ymax="hi")  # interval band
 c.errorbar(ymin="lo", ymax="hi")
 c.text(label="name")          # labels
 c.tile()                      # heat map
 c.hex()                       # hexagonal binning
 c.rug(sides="tblr")           # marginal tick marks
-c.image(image=logo)           # place an image in data coordinates
+c.image(image=np.zeros((4, 4, 3), dtype=np.uint8))  # image in data coords
 ```
 
 Compose them in any order:
 
 ```python
+df["category"] = df["group"]
 dp.chart(df, x="category", y="value") \
     .box() \
     .points(jitter=0.15, alpha=0.5) \
@@ -176,7 +198,8 @@ c.xlim(0, 100).ylim(-1, 1)
 
 ```python
 c.facet_wrap("group")                    # small multiples
-c.facet_grid(rows="sex", cols="day")     # 2-D grid
+df["sex"] = ["f", "m"] * 150
+c.facet_grid(rows="sex", cols="group")   # 2-D grid
 c.flip()                                 # horizontal bars / boxes
 c.fixed(ratio=1.0)                       # equal aspect
 c.polar(theta="x")                       # polar coordinates
@@ -192,7 +215,7 @@ Free scales are supported for facets:
 
 ```python
 c.facet_wrap("group", free="y")
-c.facet_grid(rows="sex", cols="day", free="xy")
+c.facet_grid(rows="sex", cols="group", free="xy")
 ```
 
 ### Saving and inspecting
@@ -394,12 +417,12 @@ Read more in [`ARCHITECTURE.md`](ARCHITECTURE.md) and
 ### Top-level helpers
 
 ```python
-dp.chart(...)          # kid-friendly entry point
-dp.ggplot(data, aes)   # classic grammar entry point
-dp.scatter / dp.line / dp.bar / dp.hist / dp.box / dp.density / dp.area / dp.pie
-dp.save(plot, path)    # alias: dp.ggsave
-dp.render(plot, backend="png", dpi=144)
-dp.benchplot(chart)    # phase-by-phase timing
+# dp.chart(data, x=..., y=...)     kid-friendly entry point
+# dp.ggplot(data, dp.aes(...))     classic grammar entry point
+# dp.scatter / dp.line / dp.bar / dp.hist / dp.box / dp.density / dp.area / dp.pie
+# dp.save(plot, path)              alias: dp.ggsave
+dp.render(c.points(), backend="png", dpi=144)   # raster array
+dp.benchplot(c.points())                        # phase-by-phase timing
 ```
 
 `Chart` is a thin immutable wrapper around `Plot`; call `.plot()` to hand the
@@ -436,6 +459,7 @@ examples/        runnable gallery
 ## Testing
 
 ```bash
+pip install -e ".[test]"
 python -m pytest tests -q
 ```
 
@@ -452,7 +476,11 @@ backend including image placement, and a 100k-point performance smoke test.
 - HTML backend is pan/zoom only; no hover tooltips yet.
 - GPU backend is designed for but not implemented.
 
-Contributions and issue reports are welcome.
+Contributions and issue reports are welcome — see
+[`CONTRIBUTING.md`](CONTRIBUTING.md) and the
+[open issues](https://github.com/Zul-Qarnain/ddplot/issues)
+(`good first issue` / `help wanted` are a friendly place to start).
+Release history is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 

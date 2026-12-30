@@ -1,129 +1,68 @@
 name: Star Requirement
 
-# Contributors must star the repository before their PR can pass.
-# GitHub has no native star-gate, so this is a status check: it fails
-# (with a friendly comment) until the PR author has starred the repo,
-# then passes when the check re-runs on a new push or PR reopen.
-# To make it block merging, require the "Star Requirement" check in
-# branch protection for main (Settings -> Branches).
+# A PR may only merge once its author has starred Zul-Qarnain/ddplot.
+# Starring does not re-run PR checks, so a schedule re-checks open PRs
+# every 15 minutes and refreshes their head commit status.
 #
-# NOTE: GitHub blocks pull_request_target by default in public repos
-# (since 2026-12-02); a repository Actions policy must allow it for
-# this workflow file only, or runs end in startup_failure with no jobs.
+# SECURITY: pull_request_target runs with a write token on fork PRs, so
+# this workflow must never check out or run PR head code. It checks out
+# only the base repository (explicit base SHA below) and runs only
+# .github/scripts/star_gate.py from there.
 #
-# SECURITY: pull_request_target runs with a write token, so this
-# workflow must never check out or execute code from the PR head.
-# It checks out only the base commit (for the gate script) and talks
-# to the GitHub API. Do not add PR-head checkout or build steps here.
-
+# NOTE: GitHub blocks pull_request_target by default in public repos;
+# a repository Actions policy allows it for this workflow file only,
+# or runs end in startup_failure with no jobs.
+#
+# FIRST-TIME CONTRIBUTORS: GitHub may hold the pull_request_target run
+# for a first-time fork contributor until a maintainer approves it
+# (Settings -> Actions -> General -> fork pull request workflows), so
+# the gate comment/status may not appear immediately and the required
+# "Star Requirement" check stays pending, which blocks merging. That
+# is fail-closed, not a pass. The scheduled refresh below is the
+# backstop: it runs from the default branch with no approval needed,
+# re-checks every open PR, and sets the same status/comment within
+# 15 minutes even if the PR-triggered run was never approved. (Cron
+# runs can still be delayed by GitHub, and scheduled workflows are
+# disabled after 60 days without repository activity.)
 on:
   pull_request_target:
     types: [opened, reopened, synchronize]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
   issues: write
   pull-requests: write
+  statuses: write
+
+# One group for every trigger: a PR-triggered run and the scheduled
+# refresh must never upsert the gate comment at the same time (both
+# could see "no comment yet" and post duplicates). Queued runs may be
+# coalesced by GitHub; the 15-minute refresh re-checks every open PR,
+# so a coalesced PR run only delays the result, never skips it.
+concurrency:
+  group: star-requirement
+  cancel-in-progress: false
 
 jobs:
   star-requirement:
     name: Star Requirement
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Check out base commit only (never PR head code)
-        uses: actions/checkout@v4
+      # Base repository only: for pull_request_target the default ref is
+      # already the base branch; pinning the base SHA makes that explicit.
+      # Never use github.event.pull_request.head.* here.
+      - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
           persist-credentials: false
 
-      - name: Check that the PR author has starred the repository
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const gate = require('./.github/scripts/star-requirement.js');
-            const { owner, repo } = context.repo;
-            const pr = context.payload.pull_request;
-            const user = pr.user;
-            core.info(`Checking star requirement for @${user.login}`);
-
-            let isCollaborator = false;
-            if (!gate.isExempt({ user, owner })) {
-              try {
-                await github.rest.repos.checkCollaborator({
-                  owner, repo, username: user.login,
-                });
-                isCollaborator = true;
-              } catch (error) {
-                if (error.status !== 404) {
-                  core.info(`Collaborator check failed (${error.status}); treating as non-collaborator.`);
-                }
-              }
-            }
-
-            let starred = false;
-            if (!gate.isExempt({ user, owner, isCollaborator })) {
-              // REST stargazers is not accessible to GITHUB_TOKEN;
-              // GraphQL stargazers is readable with the default token.
-              let after = null;
-              while (!starred) {
-                const result = await github.graphql(
-                  `query($owner: String!, $repo: String!, $after: String) {
-                     repository(owner: $owner, name: $repo) {
-                       stargazers(first: 100, after: $after) {
-                         nodes { login }
-                         pageInfo { hasNextPage endCursor }
-                       }
-                     }
-                   }`,
-                  { owner, repo, after },
-                );
-                const conn = result.repository.stargazers;
-                starred = gate.isStargazer(user.login, conn.nodes);
-                if (!conn.pageInfo.hasNextPage) break;
-                after = conn.pageInfo.endCursor;
-              }
-            }
-
-            const decision = gate.decide({ user, owner, isCollaborator, starred });
-            const safe = async (fn) => { try { await fn(); } catch (e) { core.info(`Comment step failed (${e.status}); continuing.`); } };
-            core.info(`Decision: ${decision.reason}`);
-
-            let comments = [];
-            try {
-              comments = await github.paginate(
-                github.rest.issues.listComments,
-                { owner, repo, issue_number: pr.number, per_page: 100 },
-              );
-            } catch (error) {
-              core.info(`Comment lookup failed (${error.status}); continuing.`);
-            }
-            const existing = comments.find(
-              (c) => c.user && c.user.type === 'Bot' && c.body && c.body.includes(gate.MARKER),
-            );
-
-            if (!decision.pass) {
-              const body = gate.buildComment({ login: user.login, owner, repo });
-              if (existing) {
-                if (existing.body !== body) {
-                  await safe(() => github.rest.issues.updateComment({
-                    owner, repo, comment_id: existing.id, body,
-                  }));
-                }
-              } else {
-                await safe(() => github.rest.issues.createComment({
-                  owner, repo, issue_number: pr.number, body,
-                }));
-              }
-              core.setFailed(
-                `@${user.login} has not starred ${owner}/${repo} yet. ` +
-                'Please star the repository, then push a new commit or ' +
-                'close and reopen this PR so the check re-runs.',
-              );
-            } else if (existing && decision.reason === 'starred') {
-              const body = gate.buildPassComment({ login: user.login });
-              if (existing.body !== body) {
-                await safe(() => github.rest.issues.updateComment({
-                  owner, repo, comment_id: existing.id, body,
-                }));
-              }
-            }
+      - name: Check the PR author has starred the repository
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: python3 .github/scripts/star_gate.py

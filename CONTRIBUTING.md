@@ -4,9 +4,16 @@ Thanks for helping! DDPlot is a from-scratch grammar-of-graphics library —
 no matplotlib, just `numpy` + `fontTools` at runtime. Please keep it that way:
 new runtime dependencies need a very good reason discussed in an issue first.
 
-## Before you contribute: star the repo ⭐
+## Before you contribute: a star means a lot ⭐
 
-Please [star Zul-Qarnain/ddplot](https://github.com/Zul-Qarnain/ddplot) before opening a pull request. The **Star Requirement** check on every PR verifies that the PR author has starred the repository; if you have not, the check fails with a comment explaining what to do. Star the repo, then push a new commit (or close and reopen the PR) and the check will pass. The repository owner, collaborators and bots are exempt.
+If this project helps you, a star ⭐ means a lot and helps others find it —
+please [star Zul-Qarnain/ddplot](https://github.com/Zul-Qarnain/ddplot)
+before merging, thank you! The **Star Requirement** check on every PR
+verifies that the PR author has starred the repository (publicly — a
+private star is not visible to the check). If you have not starred yet, the
+check kindly asks in a comment; after starring, it turns green
+automatically within 15 minutes, or immediately if you push a new commit
+or reopen the PR. The repository owner, collaborators and bots are exempt.
 
 ## Setup
 

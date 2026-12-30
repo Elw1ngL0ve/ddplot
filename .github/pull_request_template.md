@@ -1,7 +1,7 @@
 ## What does this change?
 
 ## Checklist
-- [ ] I have starred Zul-Qarnain/ddplot (required: the Star Requirement check must pass)
+- [ ] If this project helps you, a star ⭐ means a lot and helps others find it — I have starred Zul-Qarnain/ddplot before merging, thank you! (The Star Requirement check verifies it.)
 
 ## How was it tested?
 - [ ] `python -m pytest tests -q` passes

@@ -56,8 +56,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-python@v5
         with:
-          node-version: "20"
+          python-version: "3.12"
       - name: Run star-gate unit tests
-        run: node --test .github/scripts/star-requirement.test.js
+        run: python3 -m unittest discover -s .github/scripts -v

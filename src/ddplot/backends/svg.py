@@ -11,6 +11,7 @@ from typing import Any
 import numpy as np
 
 import base64
+from xml.sax.saxutils import escape as _xml_escape
 
 from ..colormaps import rgb_to_hex
 from ..io.png import encode_png, encode_png_rgba
@@ -28,6 +29,10 @@ def _f(value: float) -> str:
 
 def _hex(c) -> str:
     return rgb_to_hex(c)
+
+
+def _esc_attr(value: str) -> str:
+    return _xml_escape(value, {'"': "&quot;"})
 
 
 def _points(pts: np.ndarray) -> str:
@@ -57,9 +62,12 @@ class SvgBackend:
                 if key not in clip_ids:
                     clip_ids[key] = f"c{len(clip_ids)}"
 
+        alt = scene.alt or "DDPlot chart"
         out: list[str] = [
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="{_f(w)}" height="{_f(h)}" '
+            f'<svg xmlns="http://www.w3.org/2000/svg" role="img" '
+            f'aria-label="{_esc_attr(alt)}" width="{_f(w)}" height="{_f(h)}" '
             f'viewBox="0 0 {_f(w)} {_f(h)}">',
+            f"<title>{_xml_escape(alt)}</title>",
         ]
         if clip_ids:
             out.append("<defs>")

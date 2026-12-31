@@ -50,6 +50,8 @@ def emit_scene(built) -> Scene:
         height=layout.height,
         background=_rgb(theme["background"]),
     )
+    scene_labels = built.labels or {}
+    scene.alt = scene_labels.get("alt") or scene_labels.get("title") or "DDPlot chart"
 
     # The scene background already covers the whole figure; no need to draw
     # another full-size rectangle on top of it.

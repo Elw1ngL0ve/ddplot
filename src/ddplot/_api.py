@@ -228,6 +228,10 @@ class Chart:
     def labs(self, **kwargs: Any) -> "Chart":
         return self._replace(labels={**self._plot.labels, **kwargs})
 
+    def alt(self, text: str) -> "Chart":
+        """Set the accessible description (SVG ``aria-label``/``<title>`` and HTML page title)."""
+        return self._replace(labels={**self._plot.labels, "alt": text})
+
     # -- structure ------------------------------------------------------
     def facet_wrap(self, fields: Any, ncol: int | None = None, free: str = "fixed") -> "Chart":
         from .facets import facet_wrap
@@ -433,10 +437,16 @@ def ggplot(data: Any = None, mapping: Aes | None = None) -> Plot:
 # ---------------------------------------------------------------------------
 
 
-def render(plot: Any, backend: str = "svg", dpi: float = 96.0):
-    """Build and render ``plot`` with the requested backend."""
+def render(plot: Any, backend: str = "svg", dpi: float = 96.0, alt: str | None = None):
+    """Build and render ``plot`` with the requested backend.
+
+    ``alt`` overrides the chart's accessible description (used as the SVG
+    ``aria-label``/``<title>`` and the HTML page title).
+    """
     if isinstance(plot, Chart):
         plot = plot.plot
+    if alt is not None:
+        plot = replace(plot, labels={**plot.labels, "alt": alt})
     built = build(plot)
     scene = emit_scene(built)
     if backend in ("svg",):
@@ -451,20 +461,24 @@ def render(plot: Any, backend: str = "svg", dpi: float = 96.0):
 
 
 def save(plot: Any, path: str, dpi: float = 144.0, **kwargs: Any) -> str:
-    """Render ``plot`` to ``path`` (``.svg`` or ``.png``)."""
+    """Render ``plot`` to ``path`` (``.svg`` or ``.png``).
+
+    ``alt`` (keyword) overrides the chart's accessible description.
+    """
     if isinstance(plot, Chart):
         plot = plot.plot
+    alt = kwargs.pop("alt", None)
     ext = os.path.splitext(path)[1].lower()
     if ext == ".svg":
         with open(path, "w", encoding="utf-8") as handle:
-            handle.write(render(plot, backend="svg"))
+            handle.write(render(plot, backend="svg", alt=alt))
     elif ext in (".png", ".PNG"):
-        write_png(path, render(plot, backend="raster", dpi=dpi))
+        write_png(path, render(plot, backend="raster", dpi=dpi, alt=alt))
     elif ext in (".html", ".HTML", ".htm"):
         with open(path, "w", encoding="utf-8") as handle:
-            handle.write(render(plot, backend="html"))
+            handle.write(render(plot, backend="html", alt=alt))
     elif ext in (".pdf", ".PDF"):
-        data = render(plot, backend="pdf", dpi=dpi)
+        data = render(plot, backend="pdf", dpi=dpi, alt=alt)
         with open(path, "wb") as handle:
             handle.write(data)
     else:

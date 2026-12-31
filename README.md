@@ -497,6 +497,17 @@ Release history is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 
+## Contributors
+
+Thank you to everyone who has contributed to ddplot:
+
+- [@faizmd26](https://github.com/faizmd26) — cookbook examples for date
+  axes, box plots and print export
+- [@ciweilanqiu](https://github.com/ciweilanqiu) — accessible
+  name/description for SVG and HTML output
+
+---
+
 ## License
 
 MIT — see [`LICENSE`](LICENSE). Bundled DejaVu fonts are redistributable
